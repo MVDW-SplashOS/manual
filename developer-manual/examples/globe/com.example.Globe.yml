@@ -1,0 +1,22 @@
+id: com.example.Globe
+runtime: org.gnome.Platform
+runtime-version: "51"
+sdk: org.gnome.Sdk
+command: globe
+finish-args:
+  - --socket=wayland
+  - --device=dri
+modules:
+  - name: globe
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 globe globe-renderer -t /app/bin
+      - install -Dm644 com.example.Globe.desktop -t /app/share/applications
+      - install -Dm644 com.example.Globe.svg -t /app/share/icons/hicolor/scalable/apps
+      # starts the renderer when the widget comes into view
+      - install -Dm644 com.example.Globe.Renderer.service -t /app/share/dbus-1/services
+      # the widget
+      - install -Dm644 live/* -t /app/share/splashos/live/com.example.Globe
+    sources:
+      - type: dir
+        path: .

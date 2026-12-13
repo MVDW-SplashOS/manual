@@ -1,0 +1,96 @@
+#!/usr/bin/python3
+# Writes the departures for its icon and widget, does what is pressed in the
+# widget, and follows its settings in SplashOS Settings.
+import json
+import os
+import sys
+import time
+import gi
+gi.require_version("Adw", "1")
+gi.require_version("Gtk", "4.0")
+from gi.repository import Adw, Gio, GLib, Gtk
+
+ID = "com.example.Tram"
+# what Settings shows (installed by the manifest)
+DECLARATION = f"/app/share/splashos/settings/{ID}.json"
+
+
+def settings():
+    """The defaults of the declaration, with the user's choices on top."""
+    with open(DECLARATION) as f:
+        declared = [s for g in json.load(f)["groups"] for s in g["settings"] if "key" in s]
+    values = {s["key"]: s["default"] for s in declared}
+    # where Settings writes them: below the app's own config folder
+    path = os.path.join(GLib.get_user_config_dir(), "splashos", "settings", ID + ".json")
+    try:
+        with open(path) as f:
+            chosen = json.load(f)
+    except (OSError, ValueError):
+        chosen = {}
+    for key, default in values.items():
+        # the file can be changed by hand: only take what fits
+        if type(chosen.get(key)) is type(default):
+            values[key] = chosen[key]
+    return values
+
+
+def write_data():
+    """What the script finds in ctx.data."""
+    chosen = settings()
+    now = int(time.time())
+    # a real app asks a server here
+    departures = [{"line": line, "at": now + minutes * 60 + 30}
+                  for line, minutes in (("12", 7), ("3", 17), ("12", 27), ("3", 37))]
+    if chosen["line"] != "all":
+        departures = [d for d in departures if d["line"] == chosen["line"]]
+    folder = os.path.join(GLib.get_user_data_dir(), "splashos", "live", ID)
+    os.makedirs(folder, exist_ok=True)
+    # this writes another file and renames it: never half a file
+    GLib.file_set_contents(os.path.join(folder, "data.json"),
+                           json.dumps({"departures": departures, "walk": chosen["walk"]}).encode())
+
+
+def open_settings(*_):
+    """Show the app's page in Settings (needs --talk-name=com.splashos.Settings)."""
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+    bus.call("com.splashos.Settings", "/com/splashos/Settings",
+             "org.freedesktop.Application", "ActivateAction",
+             GLib.Variant("(sava{sv})", ("show-panel", [GLib.Variant("s", f"app/{ID}")], {})),
+             None, Gio.DBusCallFlags.NONE, -1, None, None)
+
+
+class Tram(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id=ID)
+
+    def do_startup(self):
+        Adw.Application.do_startup(self)
+        # the names in c.action(...), and the button in Settings
+        refresh = Gio.SimpleAction.new("refresh", None)
+        refresh.connect("activate", lambda *_: write_data())
+        self.add_action(refresh)
+        show_line = Gio.SimpleAction.new("show-line", GLib.VariantType.new("s"))
+        show_line.connect("activate", lambda _, line: self.show(f"Line {line.get_string()}"))
+        self.add_action(show_line)
+        # Settings runs this after every change, with the key that changed
+        changed = Gio.SimpleAction.new("settings-changed", GLib.VariantType.new("s"))
+        changed.connect("activate", lambda *_: write_data())
+        self.add_action(changed)
+        settings_action = Gio.SimpleAction.new("open-settings", None)
+        settings_action.connect("activate", open_settings)
+        self.add_action(settings_action)
+
+    def do_activate(self):
+        write_data()
+        self.show("Trams")
+
+    def show(self, title):
+        window = self.get_active_window() or Adw.ApplicationWindow(
+            application=self, default_width=360, default_height=360)
+        button = Gtk.Button(label="Settings", action_name="app.open-settings",
+                            halign=Gtk.Align.CENTER, css_classes=["pill"])
+        window.set_content(Adw.StatusPage(icon_name=ID, title=title, child=button))
+        window.present()
+
+
+sys.exit(Tram().run(sys.argv))

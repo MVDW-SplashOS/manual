@@ -1,0 +1,107 @@
+#!/usr/bin/python3
+# Draws frames for the shell. This one uses cairo; OpenGL or anything else is
+# fine too, as long as the pixels end up in the memfd.
+import math
+import mmap
+import os
+import cairo
+from gi.repository import Gio, GLib
+
+NAME = "com.example.Globe.Renderer"
+PATH = "/com/example/Globe/Renderer"
+INTERFACE = """
+<node>
+  <interface name="com.splashos.Renderer1">
+    <method name="Render">
+      <arg type="a{sv}" name="request" direction="in"/>
+      <arg type="h" name="pixels" direction="out"/>
+      <arg type="a{sv}" name="about" direction="out"/>
+    </method>
+    <method name="Stop"><arg type="u" name="id" direction="in"/></method>
+  </interface>
+</node>"""
+
+loop = GLib.MainLoop()
+# one for every icon or widget that shows us: size, memfd, its memory
+buffers = {}
+idle = 0
+
+
+def buffer(id, width, height):
+    old = buffers.get(id)
+    if old and old[0] == (width, height):
+        return old
+    drop(id)
+    fd = os.memfd_create("globe")
+    os.ftruncate(fd, width * height * 4)
+    buffers[id] = ((width, height), fd, mmap.mmap(fd, width * height * 4))
+    return buffers[id]
+
+
+def drop(id):
+    old = buffers.pop(id, None)
+    if old:
+        old[2].close()
+        os.close(old[1])
+
+
+def draw(memory, width, height, time):
+    # ARGB32 is what the shell wants: premultiplied, blue first
+    surface = cairo.ImageSurface.create_for_data(memory, cairo.FORMAT_ARGB32, width, height, width * 4)
+    cr = cairo.Context(surface)
+    cr.set_source_rgb(0.06, 0.10, 0.20)
+    cr.paint()
+    cr.translate(width / 2, height / 2)
+    radius = min(width, height) * 0.36
+    cr.scale(radius, radius)
+    cr.set_source_rgb(0.12, 0.35, 0.75)
+    cr.arc(0, 0, 1, 0, math.tau)
+    cr.fill()
+    cr.set_line_width(1.2 / radius)
+    cr.set_source_rgba(1, 1, 1, 0.7)
+    turned = time * 0.5
+
+    def line(points):
+        pen = False
+        for lon, lat in points:
+            x, y, z = math.cos(lat) * math.sin(lon + turned), math.sin(lat), math.cos(lat) * math.cos(lon + turned)
+            # leaning over a little
+            y, z = y * 0.94 - z * 0.34, y * 0.34 + z * 0.94
+            (cr.line_to if pen and z > 0 else cr.move_to)(x, -y)
+            pen = z > 0
+        cr.stroke()
+
+    steps = [i / 48 for i in range(49)]
+    for i in range(12):
+        line([(i / 12 * math.tau, (s - 0.5) * math.pi) for s in steps])
+    for i in range(1, 6):
+        line([(s * math.tau, (i / 6 - 0.5) * math.pi) for s in steps])
+    surface.finish()
+
+
+def call(_bus, _sender, _path, _interface, method, args, invocation):
+    global idle
+    if idle:
+        GLib.source_remove(idle)
+    # nobody looks any more, or a window is in front: the shell starts us
+    # again when it wants a frame
+    idle = GLib.timeout_add_seconds(30, loop.quit)
+    if method == "Render":
+        request = args.unpack()[0]
+        width, height = request["width"], request["height"]
+        _, fd, memory = buffer(request["id"], width, height)
+        draw(memory, width, height, request["time"])
+        about = {"stride": GLib.Variant("i", width * 4)}
+        invocation.return_value_with_unix_fd_list(
+            GLib.Variant("(ha{sv})", (0, about)), Gio.UnixFDList.new_from_array([os.dup(fd)]))
+    else:
+        drop(args.unpack()[0])
+        invocation.return_value(None)
+
+
+def ready(bus, _name):
+    bus.register_object(PATH, Gio.DBusNodeInfo.new_for_xml(INTERFACE).interfaces[0], call, None, None)
+
+
+Gio.bus_own_name(Gio.BusType.SESSION, NAME, Gio.BusNameOwnerFlags.NONE, ready, None, lambda *_: loop.quit())
+loop.run()

@@ -1,0 +1,19 @@
+#!/usr/bin/python3
+# An app with one window. The icon does not need it: this is what opens.
+import sys
+import gi
+gi.require_version("Adw", "1")
+from gi.repository import Adw
+
+app = Adw.Application(application_id="com.example.Globe")
+
+
+def activate(app):
+    window = app.get_active_window() or Adw.ApplicationWindow(
+        application=app, default_width=360, default_height=360,
+        content=Adw.StatusPage(icon_name="com.example.Globe", title="Globe"))
+    window.present()
+
+
+app.connect("activate", activate)
+sys.exit(app.run(sys.argv))

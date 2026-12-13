@@ -1,0 +1,44 @@
+{
+  "api": 1,
+  "changed_action": "settings-changed",
+  "groups": [
+    {
+      "title": "Departures",
+      "description": "What the icon and the widget show",
+      "settings": [
+        {
+          "key": "line",
+          "type": "choice",
+          "title": "Line",
+          "default": "all",
+          "choices": [
+            { "value": "all", "title": "All Lines" },
+            { "value": "12", "title": "Line 12" },
+            { "value": "3", "title": "Line 3" }
+          ]
+        },
+        {
+          "key": "walk",
+          "type": "number",
+          "title": "Walk to the Stop",
+          "subtitle": "Minutes. Trams that leave before you can be there are left out",
+          "min": 0,
+          "max": 30,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "title": "Timetable",
+      "settings": [
+        {
+          "type": "action",
+          "title": "Departures Now",
+          "subtitle": "Ask the timetable again",
+          "action": "refresh",
+          "button": "Refresh"
+        }
+      ]
+    }
+  ]
+}

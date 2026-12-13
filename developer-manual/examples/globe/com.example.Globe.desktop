@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Globe
+Exec=globe
+Icon=com.example.Globe
+Categories=Utility;

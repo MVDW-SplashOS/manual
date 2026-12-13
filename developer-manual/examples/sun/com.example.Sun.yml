@@ -1,0 +1,20 @@
+id: com.example.Sun
+runtime: org.gnome.Platform
+runtime-version: "51"
+sdk: org.gnome.Sdk
+command: sun
+finish-args:
+  - --socket=wayland
+  - --device=dri
+modules:
+  - name: sun
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 sun /app/bin/sun
+      - install -Dm644 com.example.Sun.desktop -t /app/share/applications
+      - install -Dm644 com.example.Sun.svg -t /app/share/icons/hicolor/scalable/apps
+      # the adaptive icon
+      - install -Dm644 live/* -t /app/share/splashos/live/com.example.Sun
+    sources:
+      - type: dir
+        path: .

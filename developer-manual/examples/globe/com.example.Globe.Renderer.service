@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=com.example.Globe.Renderer
+Exec=/app/bin/globe-renderer

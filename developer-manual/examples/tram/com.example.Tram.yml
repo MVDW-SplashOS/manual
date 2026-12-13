@@ -1,0 +1,26 @@
+id: com.example.Tram
+runtime: org.gnome.Platform
+runtime-version: "51"
+sdk: org.gnome.Sdk
+command: tram
+finish-args:
+  - --socket=wayland
+  - --device=dri
+  # to open its page in Settings
+  - --talk-name=com.splashos.Settings
+modules:
+  - name: tram
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 tram /app/bin/tram
+      - install -Dm644 com.example.Tram.desktop -t /app/share/applications
+      - install -Dm644 com.example.Tram.svg -t /app/share/icons/hicolor/scalable/apps
+      # starts the app for an action of the widget
+      - install -Dm644 com.example.Tram.service -t /app/share/dbus-1/services
+      # the adaptive icon and the widget
+      - install -Dm644 live/* -t /app/share/splashos/live/com.example.Tram
+      # its settings, in Settings
+      - install -Dm644 com.example.Tram.settings.json /app/share/splashos/settings/com.example.Tram.json
+    sources:
+      - type: dir
+        path: .

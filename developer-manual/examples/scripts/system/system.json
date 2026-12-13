@@ -1,0 +1,4 @@
+{
+  "battery": { "level": 0.72, "charging": true, "full": false },
+  "media": { "title": "Clair de lune", "artist": "Claude Debussy", "playing": true, "app": "Music" }
+}
