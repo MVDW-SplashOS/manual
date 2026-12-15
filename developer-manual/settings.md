@@ -276,7 +276,7 @@ A **setting**:
 
 | Field | | |
 |---|---|---|
-| `type` | required | `switch`, `choice`, `text`, `password`, `number` or `action` |
+| `type` | required | `switch`, `choice`, `text`, `lines`, `password`, `number` or `action` |
 | `key` | required, not for `action` | `a`-`z`, `0`-`9`, `-`, `_` and `.`, at most 64; one setting per key |
 | `title` | required | a text |
 | `subtitle` | | a text under the title. A `text` setting shows it when the pointer is on it |
@@ -290,6 +290,7 @@ The **types**, and what they put in the file:
 | `switch` | a switch | `true` or `false` | default `false` |
 | `choice` | a list to choose from | the `value` of the choice | `choices`: `[{"value": "12", "title": "Line 12"}, ...]`, at most 50; default the first |
 | `text` | a line to type in, saved with ✓ or Enter | a string | default `""` |
+| `lines` | a box for several lines, under a row that opens it; saved a moment after typing stops | a string, lines separated by `\n`, at most 32 KiB | default `""`, `monospace`: `true` for code-like text (rules, lists of addresses), `placeholder`: a text under the box that says what goes in it |
 | `password` | like `text`, shown as dots | a string | no `default` (it is ignored). The values file is written readable by the user only (0600), but it is not encrypted: SplashOS has no keyring yet |
 | `number` | a number with − and + | a number | `min` (0), `max` (100), `step` (1), `digits` after the point (0); whole numbers without `digits` are saved without `.0` |
 | `action` | a button | nothing | `action` (required), `target` (a string for the action), `button` (its label; the title without one), `style`: `"destructive"` for a red button, `confirm`: a question to ask first |
