@@ -10,7 +10,9 @@
    pictures, what the system knows, and frames that your app draws itself.
 4. [Settings](settings.md) - your app's settings in the Settings app, also
    when your app is not running.
-5. [Reference](reference.md) - everything a script can do, the limits, and
+5. [Accounts](accounts.md) - use the Google account the user signed in to in
+   Settings.
+6. [Reference](reference.md) - everything a script can do, the limits, and
    what to do when it does not work.
 
 ## Examples
