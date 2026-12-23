@@ -45,8 +45,8 @@ finished app is in [`examples/sun`](examples/sun).
 ### 1. The normal icon
 
 Make `com.example.Sun.svg`, 128 by 128, as for any app. The icons of SplashOS
-itself are a rounded square from 8 to 120 with corners of 26, with a margin
-around it for the shadow.
+itself are a rounded square from 8 to 120 with corners of 23.6, lit from the top
+left, without an outline or a shadow around it.
 
 ### 2. The face
 
