@@ -35,8 +35,9 @@ is not seen.
 |---|---|
 | `fn icon(c, ctx)` | Draws a frame of the app's icon |
 | `fn widget(c, ctx)` | Draws a frame of a widget |
+| `fn fps(ctx)` | Optional: how many frames a second it wants now, instead of `FPS`. Asked again after every frame. This `ctx` has `data`, `surface`, `size`, `width` and `height`. A shell from before December 2026 does not call it |
 
-At least one of them. You can have any other functions next to them.
+At least one of the first two. You can have any other functions next to them.
 
 ## `ctx`
 

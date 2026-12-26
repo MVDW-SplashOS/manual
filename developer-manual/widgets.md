@@ -52,7 +52,12 @@ splash-shell --preview live/main.rhai out.png --widget medium
 ```
 
 A widget is drawn all day, so a low `FPS` matters more than for an icon. It
-stands still behind a maximized or fullscreen window.
+stands still behind a maximized or fullscreen window. When it only sometimes
+needs a high one, a function `fps(ctx)` says how many frames it wants now:
+
+```rust
+fn fps(ctx) { if ctx.data != () && ctx.data.smooth == true { 30 } else { 1 } }
+```
 
 ## Something to press
 
