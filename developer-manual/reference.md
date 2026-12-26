@@ -35,7 +35,7 @@ is not seen.
 |---|---|
 | `fn icon(c, ctx)` | Draws a frame of the app's icon |
 | `fn widget(c, ctx)` | Draws a frame of a widget |
-| `fn fps(ctx)` | Optional: how many frames a second it wants now, instead of `FPS`. Asked again after every frame. This `ctx` has `data`, `surface`, `size`, `width` and `height`. A shell from before December 2026 does not call it |
+| `fn fps(ctx)` | Optional: how many frames a second it wants now, instead of `FPS`. Asked again after every frame. This `ctx` has `data`, `surface`, `size`, `width` and `height`. It counts with animations off as well, where `FPS` does not: ask for more than 1 there only when the user chose that for your app. A shell from before December 2026 does not call it |
 
 At least one of the first two. You can have any other functions next to them.
 
@@ -184,7 +184,7 @@ journalctl -b -t splash-shell | grep 'live icon'
 | `Function not found: ... (Canvas, ...)` | The name, or the number of arguments, is wrong |
 | `Variable not found` | Often a constant without `global::`, or a variable from outside the function |
 | `renderer ...` | Start it yourself to see its errors: `flatpak run --command=globe-renderer com.example.Globe` |
-| It moves in steps | Set `FPS`. Or animations are off |
+| It moves in steps | Set `FPS`. Or animations are off: then only `fn fps(ctx)` counts |
 
 A press that does nothing says why under `action`:
 
